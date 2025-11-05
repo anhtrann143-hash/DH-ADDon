@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- TIÊU ĐỀ ĐÃ ĐƯỢC THAY ĐỔI -->
+    <title>CÁC CHƯƠNG TRÌNH DU HỌC VÀ ADD-ON CHO SINH VIÊN</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+        h1, h2, h3, h4, summary, th {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Tùy chỉnh mũi tên cho thẻ <details> */
+        summary {
+            list-style: none; /* Bỏ dấu tam giác mặc định */
+            cursor: pointer;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        /* Dùng group-open của Tailwind để xoay icon */
+        .icon-rotate {
+            transition: transform 0.2s;
+        }
+        details[open] > summary .icon-rotate {
+            transform: rotate(90deg);
+        }
+        /* Tùy chỉnh style cho các mục lồng nhau */
+        .details-level-1 > summary {
+            padding: 1.25rem; /* p-5 */
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #1e3a8a; /* text-blue-900 */
+        }
+        .details-level-1:hover > summary {
+            background-color: #f8fafc; /* hover:bg-slate-50 */
+        }
+        .details-level-2 > summary {
+            padding: 0.75rem 1.25rem; /* p-3 pl-5 */
+            font-size: 1rem; /* text-base */
+            font-weight: 500; /* font-medium */
+            color: #1e40af; /* text-blue-800 */
+        }
+        .details-level-2:hover > summary {
+            background-color: #f1f5f9; /* hover:bg-slate-100 */
+        }
+        .details-level-3 > summary {
+            padding: 0.5rem 1.25rem 0.5rem 2.5rem; /* p-2 pl-10 */
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* font-medium */
+            color: #1d4ed8; /* text-blue-700 */
+        }
+        .details-level-3:hover > summary {
+            background-color: #eef2ff; /* hover:bg-indigo-50 */
+        }
+
+        .content-list {
+            padding-left: 1.5rem; /* p-6 - Tăng lề cho mobile */
+            padding-bottom: 1rem; /* pb-4 */
+            padding-right: 1rem; /* pr-4 */
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .content-list {
+                padding-left: 3rem; /* sm:pl-12 - Lề lớn hơn cho desktop */
+            }
+        }
+        .content-list li {
+            margin-bottom: 0.5rem; /* mb-2 */
+            color: #334155; /* text-slate-700 */
+        }
+        .content-list li strong {
+            color: #1e293b; /* text-slate-800 */
+            /* Bỏ min-width và display:inline-block để tự động xuống dòng trên mobile */
+            margin-right: 8px;
+        }
+
+        /* Style cho bảng */
+        .table-wrapper {
+            padding: 1rem 1.25rem 1.25rem 1.25rem; /* p-4 pl-5 pb-5 pr-5 */
+            background-color: #f1f5f9; /* bg-slate-100 */
+        }
+        .table-container {
+            overflow-x: auto;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); /* shadow-md */
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        .data-table {
+            width: 100%;
+            min-width: 1000px; /* Cho phép cuộn ngang */
+            font-size: 0.875rem; /* text-sm */
+            text-align: left;
+            color: #334155; /* text-slate-700 */
+        }
+        .data-table thead {
+            font-size: 0.75rem; /* text-xs */
+            color: #3730a3; /* text-indigo-700 */
+            text-transform: uppercase;
+            background-color: #eef2ff; /* bg-indigo-50 */
+        }
+        .data-table th, .data-table td {
+            padding: 0.75rem 1rem; /* p-3 p-4 */
+            white-space: pre-wrap; /* Cho phép xuống dòng */
+        }
+        .data-table tbody tr {
+            border-bottom-width: 1px;
+            border-color: #e2e8f0; /* border-slate-200 */
+        }
+        .data-table tbody tr:nth-child(odd) {
+            background-color: #ffffff; /* bg-white */
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8fafc; /* bg-slate-50 */
+        }
+        .data-table td:first-child, .data-table th:first-child {
+            font-weight: 500; /* font-medium */
+            color: #1e293b; /* text-slate-900 */
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        .data-table th:first-child {
+            z-index: 20;
+        }
+        .data-table tbody tr:nth-child(odd) td:first-child {
+            background-color: #ffffff;
+        }
+        .data-table tbody tr:nth-child(even) td:first-child {
+            background-color: #f8fafc;
+        }
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            background-color: #eef2ff;
+        }
+
+    </style>
+</head>
+<body class="bg-slate-100 p-4 md:p-12">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Header chính -->
+        <header class="p-6 md:p-8 border-b border-slate-200">
+            <!-- TIÊU ĐỀ ĐÃ ĐƯỢC THAY ĐỔI -->
+            <!-- Thêm text-2xl md:text-3xl để tối ưu font size -->
+            <h1 class="text-2xl md:text-3xl font-bold text-indigo-900">CÁC CHƯƠG TRÌNH DU HỌC VÀ ADD-ON CHO SINH VIÊN</h1>
+            <!-- DÒNG NÀY ĐÃ BỊ XÓA -->
+            <!-- DÒNG MÔ TẢ ĐÃ ĐƯỢC THAY ĐỔI -->
+            <p class="mt-1 text-sm text-slate-500">Tận dụng các chương trình hiện hành nhằm tư vấn sâu và mở rộng cơ hội cho học sinh - sinh viên.</p>
+        </header>
+
+        <!-- Phần thân chứa các mục tương tác -->
+        <div class="divide-y divide-slate-200">
+
+            <!-- Mục 1: Chương trình Du học -->
+            <!-- Thêm "open" để mục này mở sẵn -->
+            <details class="details-level-1 group" open>
+                <summary class="flex justify-between items-center w-full">
+                    <span>1. Chương trình Du học (Đức, Hàn, Trung, Đài)</span>
+                    <span class="icon-rotate text-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                </summary>
+                <div class="bg-slate-50 border-t border-slate-200 divide-y divide-slate-200">
+                    
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Đức (Du học nghề)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Đa dạng: Sức khoẻ (Điều dưỡng, trợ lý nha khoa), Dịch vụ (CSSĐ, Bán hàng, NHKS), Kỹ thuật (Cơ khí, CNTT, Xây dựng).</li>
+                            <li><strong>Đơn vị liên kết:</strong> Doanh nghiệp có nhu cầu sử dụng lao động.</li>
+                            <li><strong>Đối tượng:</strong> 18-35t, tốt nghiệp THPT, ko tiền án tiền sự, ko viêm gan B, tiếng Đức tối thiểu B1.</li>
+                            <li><strong>Bằng cấp:</strong> Chứng chỉ nghề tương đương bằng CĐ có giá trị quốc tế.</li>
+                            <li><strong>Chi phí tại VN:</strong> Học tiếng: 48,000,000 VNĐ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Phí dịch vụ 200,000,000 VNĐ.</li>
+                            <li><strong>Học phí:</strong> Miễn phí.</li>
+                            <li><strong>Chi phí KTX:</strong> 250-450e/tháng.</li>
+                        </ul>
+                    </details>
+
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Đức (Chuyển đổi bằng)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Đa dạng (tương tự Du học nghề).</li>
+                            <li><strong>Đơn vị liên kết:</strong> Doanh nghiệp có nhu cầu sử dụng lao động.</li>
+                            <li><strong>Đối tượng:</strong> 22-40t, tốt nghiệp ĐH, ko tiền án tiền sự, tiếng A2, ưu tiên có kinh nghiệm.</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ/ĐH ở VN (Bằng CĐ chỉ chấp nhận ở 1 số ngành: CSSĐ, Đầu bếp).</li>
+                            <li><strong>Chi phí tại VN:</strong> Học tiếng từ 24,000,000 - 48,000,000 VNĐ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Vay vốn 50%: 300,000,000 VNĐ; Chương trình thường: 200,000,000 VNĐ.</li>
+                            <li><strong>Học phí:</strong> (Không rõ).</li>
+                            <li><strong>Chi phí KTX:</strong> 250-450e/tháng.</li>
+                        </ul>
+                    </details>
+                    
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Hàn (Liên thông chuyên ngành - Visa D2+2)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Đa dạng tuỳ trường.</li>
+                            <li><strong>Trường liên kết:</strong> Catholic, Induk, Kosin, Nữ sinh Kyungin, Nữ sinh Busan, CĐ Cheongam...</li>
+                            <li><strong>Đối tượng:</strong> SV năm cuối hoặc đã tốt nghiệp NN Hàn (hoặc chuyên ngành khác) có tối thiểu TOPIK 3 (có trường yêu cầu TOPIK 4).</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ Việt Mỹ & Bằng Đại học tại Trường Hàn.</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ chính quy: 10,000,000 VND x 07 học kỳ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Phí dịch vụ: 90,000,000 VNĐ; Phí khác (thuê sổ, visa, ksk...): 17-20tr.</li>
+                            <li><strong>Học phí:</strong> 100 - 200tr/năm (chưa có học bổng).</li>
+                            <li><strong>Chi phí KTX:</strong> 33-36tr/kỳ (chưa có học bổng).</li>
+                            <li><strong>Ghi chú:</strong> Phù hợp vừa học vừa làm, học bổng cao, chi phí thấp, đảm bảo visa. Hỗ trợ tìm việc.</li>
+                        </ul>
+                    </details>
+
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Trung (Liên thông ĐH Ngành Tiếng Trung)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Hán ngữ.</li>
+                            <li><strong>Trường liên kết:</strong> Trường Đại học Sư phạm Quảng Tây.</li>
+                            <li><strong>Đối tượng:</strong> SV năm cuối đã tốt nghiệp hoặc chờ tốt nghiệp.</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ Việt Mỹ (Ngôn ngữ TQ) & Bằng ĐH Sư phạm Quảng Tây.</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ chính quy: 10,000,000 VND x 07 học kỳ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Thủ tục trọn gói: 35,000,000 VND; Chi phí khác (Visa, di chuyển, KSK...): ~ 7-8,000,000 VND.</li>
+                            <li><strong>Học phí:</strong> 10,000 NDT/ năm.</li>
+                            <li><strong>Chi phí KTX:</strong> 9,000,000 VND/ năm.</li>
+                        </ul>
+                    </details>
+
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Trung (Học bổng chứng chỉ Logistics Quốc tế)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Ngôn ngữ & Logistic.</li>
+                            <li><strong>Trường liên kết:</strong> Trường Thuỷ Lợi & Điện Lực Quảng Tây.</li>
+                            <li><strong>Đối tượng:</strong> SV hoàn thành chương trình tại CĐ Việt Mỹ; Có HSK4 hoặc qua đào tạo tương đương.</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ Việt Mỹ (Tiếng Trung) & Chứng chỉ Logistic Quốc tế.</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ chính quy: 10,000,000 VND x 07 học kỳ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Thủ tục trọn gói: 35,000,000 VND; Chi phí khác (Visa, di chuyển, KSK...): ~ 7-8,000,000 VND.</li>
+                            <li><strong>Học phí:</strong> Miễn phí.</li>
+                            <li><strong>Chi phí KTX:</strong> 10,000,000 VND/ năm.</li>
+                        </ul>
+                    </details>
+
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Đài (Liên thông Đại học)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Bán dẫn, tài chính, STEM.</li>
+                            <li><strong>Trường liên kết:</strong> Trường Đại học Côn Sơn.</li>
+                            <li><strong>Đối tượng:</strong> SV năm cuối hoặc đã tốt nghiệp CĐ tại Việt Mỹ/VN; Tiếng Trung TOCFL A2 trở lên.</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ Việt Mỹ & Bằng ĐH Côn Sơn.</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ chính quy: 10,000,000 VND x 07 học kỳ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Chi phí thủ tục trọn gói.</li>
+                            <li><strong>Học phí:</strong> Miễn phí.</li>
+                            <li><strong>Chi phí KTX:</strong> Miễn phí.</li>
+                            <li><strong>Hỗ trợ khác:</strong> Học bổng hỗ trợ 10.000 NDT/tháng trong suốt thời gian học.</li>
+                        </ul>
+                    </details>
+                </div>
+            </details>
+
+            <!-- Mục 2: Chương trình Trao đổi & Kiến tập -->
+            <!-- Thêm "open" để mục này mở sẵn -->
+            <details class="details-level-1 group" open>
+                <summary class="flex justify-between items-center w-full">
+                    <span>2. Chương trình Trao đổi & Kiến tập</span>
+                    <span class="icon-rotate text-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                </summary>
+                <div class="bg-slate-50 border-t border-slate-200 divide-y divide-slate-200">
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Hàn Quốc (Trao đổi sinh viên - Visa D2-6)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Đa dạng tuỳ trường.</li>
+                            <li><strong>Trường liên kết:</strong> Catholic, Induk, Kosin, Nữ sinh Kyungin, Nữ sinh Busan, CĐ Cheongam..</li>
+                            <li><strong>Đối tượng:</strong> Sinh viên từ năm nhất -> trước khi tốt nghiệp tại Việt Mỹ.</li>
+                            <li><strong>Bằng cấp:</strong> Bằng CĐ/ĐH tại Trường Hàn (tuỳ chương trình).</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ chính quy: 10,000,000 VND x số kỳ học thực tế trước khi bay.</li>
+                            <li><strong>Chi phí khi du học:</strong> SV đang học: 125tr; SV ngoài: 155tr; Cọc trống trốn: 50tr; Phí khác: 17-20tr.</li>
+                            <li><strong>Học phí:</strong> 100-200tr/năm.</li>
+                            <li><strong>Chi phí KTX:</strong> 33-36tr/kỳ (chưa có học bổng).</li>
+                            <li><strong>Ghi chú:</strong> Cọc trống trốn 50tr sẽ được hoàn trả sau 01 năm (nếu không vi phạm).</li>
+                        </ul>
+                    </details>
+
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Trung Quốc (Kiến tập ngôn ngữ Hán ngữ - 1 năm)</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Hán ngữ.</li>
+                            <li><strong>Trường liên kết:</strong> Học viện Kỹ thuật nghề Quảng Đông.</li>
+                            <li><strong>Đối tượng:</strong> Sinh viên khoa tiếng Trung trường CĐ Việt Mỹ Hà Nội.</li>
+                            <li><strong>Bằng cấp:</strong> 01 bằng CĐVMHN & 01 chứng nhận tại Học viện Kỹ thuật nghề Quảng Đông.</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ VN: 10,000,000 VND x 07 học kỳ.</li>
+                            <li><strong>Chi phí khi du học:</strong> Thủ tục trọn gói: 25,000,000 VND; Chi phí khác (Visa, di chuyển...): ~ 7-8,000,000 VND.</li>
+                            <li><strong>Học phí:</strong> Miễn phí.</li>
+                            <li><strong>Chi phí KTX:</strong> 2000 NDT/ năm.</li>
+                        </ul>
+                    </details>
+                </div>
+            </details>
+
+            <!-- Mục 3: Chương trình song bằng -->
+            <!-- Thêm "open" để mục này cũng mở sẵn -->
+            <details class="details-level-1 group" open>
+                <summary class="flex justify-between items-center w-full">
+                    <!-- TÊN MỤC 3 ĐÃ ĐƯỢC THAY ĐỔI -->
+                    <span>3. Chương trình song bằng</span>
+                    <span class="icon-rotate text-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                </summary>
+                <div class="bg-slate-50 border-t border-slate-200 divide-y divide-slate-200">
+                    <!-- Mục con này mặc định là ĐÓNG (không có 'open') -->
+                    <details class="details-level-2 group"> 
+                        <summary class="flex justify-between items-center w-full">
+                            <span>TMĐT Xuyên biên giới - Học viện Kỹ thuật nghề Quảng Đông</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <ul class="content-list list-disc">
+                            <li><strong>Ngành học:</strong> Thương mại điện tử.</li>
+                            <li><strong>Trường liên kết:</strong> Học viện Kỹ thuật nghề Quảng Đông.</li>
+                            <li><strong>Đối tượng:</strong> Sinh viên ngành TMĐT tuyển sinh mới (hệ song bằng).</li>
+                            <li><strong>Bằng cấp:</strong> 01 Bằng CĐ Việt Mỹ & 01 Bằng Kỹ thuật nghề Quảng Đông (chuyên ngành TMĐT xuyên biên giới).</li>
+                            <li><strong>Chi phí tại VN:</strong> CĐ VM: 70,000,000 VND (10tr/kỳ); Học HSK4: 12,000,000 VND/ khóa.</li>
+                            <li><strong>Chi phí khi du học:</strong> Thủ tục trọn gói: 45,000,000 VND; Chi phí khác (Visa, di chuyển...): ~ 7-8,000,000 VND.</li>
+                            <li><strong>Học phí:</strong> Miễn 100% học phí.</li>
+                            <li><strong>Chi phí KTX:</strong> Miễn 100% chi phí ký túc xá.</li>
+                        </ul>
+                    </details>
+                </div>
+            </details>
+
+            <!-- Mục 4: Chương trình Thực tập -->
+            <!-- Thêm "open" để mục này mở sẵn -->
+            <details class="details-level-1 group" open>
+                <summary class="flex justify-between items-center w-full">
+                    <span>4. Chương trình Thực tập</span>
+                    <span class="icon-rotate text-blue-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </span>
+                </summary>
+                <div class="bg-slate-50 border-t border-slate-200 divide-y divide-slate-200">
+                    
+                    <!-- PHẦN ĐƯỢC THAY THẾ BẰNG BẢNG -->
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Thực tập TRONG NƯỚC</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <!-- Bảng thay thế cho danh sách -->
+                        <div class="table-wrapper">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead class="text-xs text-indigo-700 uppercase bg-indigo-50">
+                                        <tr>
+                                            <th scope="col" class="p-3">Ngành</th>
+                                            <th scope="col" class="p-3">TT Tốt nghiệp</th>
+                                            <th scope="col" class="p-3">Vị trí</th>
+                                            <th scope="col" class="p-3">Thực tập nhận thức/MTSX</th>
+                                            <th scope="col" class="p-3">Vị trí</th>
+                                            <th scope="col" class="p-3">Ghi chú</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Công nghệ & Kỹ thuật ô tô</td>
+                                            <td>Honda, Vinfast,...</td>
+                                            <td>Nhân viên kinh doanh.<br>Nhân viên sản xuất;<br>Nhân viên hỗ trợ kỹ thuật<br>...</td>
+                                            <td>Yazaki, Pegatron,...</td>
+                                            <td>Nhân viên kinh doanh,<br>Nhân viên sản xuất,<br>Nhân viên hỗ trợ kỹ thuật,<br>...</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Công nghệ thông tin (Ứng dụng phần mềm)</td>
+                                            <td>3S Intersoft,<br>iSMART</td>
+                                            <td>IT,<br>IT Support,<br>...</td>
+                                            <td>Pegatron,</td>
+                                            <td>IT,<br>IT Support,...</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Thiết kế đồ hoạ</td>
+                                            <td>Art Tree, MindX</td>
+                                            <td></td>
+                                            <td>Trường CĐVMHN</td>
+                                            <td>Thực tập dự án,</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Quản trị doanh nghiệp vừa và nhỏ</td>
+                                            <td>Sun World,<br>Đất Xanh Miền Bắc,<br>Menard,<br>Các công ty BĐS.</td>
+                                            <td>Nhân viên kinh doanh,<br>Kế toán,<br>Chăm sóc khách hàng,<br>...</td>
+                                            <td>Sun World;<br>Sun Hospitality;<br>Vin Ocean Park;<br>VinWonder</td>
+                                            <td>Nhân viên vận hành,</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Quản trị khách sạn</td>
+                                            <td>Grand K;<br>Grand Plaza;<br>Hotel du Parc;<br>Dolce by Wyndham;<br>Chuỗi khách sạn 5* tại Hà Nội</td>
+                                            <td>F&B;<br>HK;<br>FO</td>
+                                            <td>Grand K;<br>Grand Plaza;<br>Hotel du Parc;<br>Dolce by Wyndham;<br>Chuỗi khách sạn 5* tại Hà Nội</td>
+                                            <td>F&B;<br>HK;<br>FO</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Digital Marketing</td>
+                                            <td>Sun Group;<br>Menard;<br>Đất Xanh Miền Bắc;</td>
+                                            <td>Nhân viên MKT<br>Nhân viên sự kiện</td>
+                                            <td>Sun World;<br>Sun Hospitality;<br>Vin Ocean Park;<br>VinWonder</td>
+                                            <td>Nhân viên vận hành,</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Chăm sóc sắc đẹp</td>
+                                            <td>Menard - Facial Bar;<br>Venesa;</td>
+                                            <td>Nhân viên kinh doanh,<br>Kỹ thuật viên Spa.</td>
+                                            <td>Menard - Facial Bar;<br>Venesa;</td>
+                                            <td>Nhân viên kinh doanh,<br>Kỹ thuật viên Spa.</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Phiên dịch tiếng Anh thương mại</td>
+                                            <td>iSMART;<br>Scots English;<br>Các trung tâm tư vấn du học<br>Khách sạn, Resort Sun</td>
+                                            <td>Trợ giảng;<br>Giáo viên;<br>Nhân viên tư vấn.</td>
+                                            <td>iSMART;<br>Scots English;<br>Các trung tâm tư vấn du học<br>Khách sạn, Resort Sun</td>
+                                            <td>Trợ giảng;<br>Giáo viên;<br>Nhân viên tư vấn.</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Tiếng Trung</td>
+                                            <td>Khối VP của các tập đoàn Trung Quốc, Đài Loan tại Việt Nam như Luxshare-ICT; Wistron Infocomm; Alpha Networks;<br>Thực tập tại Đài Loan - ngành nhà hàng - khách sạn</td>
+                                            <td>Nhân viên văn phòng;<br>Nhân viên khách sạn</td>
+                                            <td>Sun World;<br>Sun Hospitality;<br>Vin Ocean Park;<br>VinWonder;<br>Các Công ty, tập đoàn Trung Quốc, Đài Loan tại VN như Luxshare-ICT, Wistron Infocomm, ...</td>
+                                            <td>Nhân viên vận hành,</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Tiếng Hàn</td>
+                                            <td>Khối VP của các tập đoàn lớn như LG Display, HCL Tech Việt Nam, Sun WOrld...</td>
+                                            <td>Nhân viên văn phòng;</td>
+                                            <td>Sun World;<br>Sun Hospitality;<V in Ocean Park;<br>VinWonder</td>
+                                            <td>Nhân viên vận hành,</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Tiếng Nhật</td>
+                                            <td>Các công ty Nhật tại VN<br>Thực tập tại Nhật Bản - ngành nhà hàng - khách sạn</td>
+                                            <td></td>
+                                            <td>Sun World;<br>Sun Hospitality;<br>Vin Ocean Park;<br>VinWonder</td>
+                                            <td>Nhân viên vận hành,</td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>
+                    <!-- HẾT PHẦN THAY THẾ -->
+
+                    <!-- PHẦN NÀY GIỮ NGUYÊN DẠNG LIST -->
+                    <details class="details-level-2 group">
+                        <summary class="flex justify-between items-center w-full">
+                            <span>Thực tập NƯỚC NGOÀI</span>
+                            <span class="icon-rotate text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                        </summary>
+                        <div class="pl-5 divide-y divide-slate-200">
+                            <details class="details-level-3 group">
+                                <summary class="flex justify-between items-center w-full"><span>Nhật Bản</span><span class="icon-rotate text-blue-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></span></summary>
+                                <ul class="content-list list-disc">
+                                    <li><strong>Ngành nghề:</strong> Nhà hàng - Khách sạn.</li>
+                                    <li><strong>Vị trí:</strong> F&B, Buồng phòng, Lễ tân.</li>
+                                    <li><strong>Mức lương:</strong> Thực lĩnh 18-20.000.000 VNĐ/tháng.</li>
+                                    <li><strong>Chi phí:</strong> 30.000.000 VNĐ.</li>
+                                    <li><strong>Ngành:</strong> Tiếng Nhật, QTKS (Có tiếng Nhật).</li>
+                                </ul>
+                            </details>
+                            <details class="details-level-3 group">
+                                <summary class="flex justify-between items-center w-full"><span>Đài Loan</span><span class="icon-rotate text-blue-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></span></summary>
+                                <ul class="content-list list-disc">
+                                    <li><strong>Ngành nghề:</strong> Nhà hàng - Khách sạn.</li>
+                                    <li><strong>Vị trí:</strong> F&B, Buồng phòng, Lễ tân.</li>
+                                    <li><strong>Mức lương:</strong> Thực lĩnh 18-20.000.000 VNĐ/tháng.</li>
+                                    <li><strong>Chi phí:</strong> 50.000.000 VNĐ (Được vay vốn 25.000.000 VNĐ).</li>
+                                    <li><strong>Ngành:</strong> Tiếng Trung, Phiên dịch tiếng Anh TM, Quản trị khách sạn, Quản trị doanh nghiệp, Các ngành khác có tiếng Trung TOCFL A2.</li>
+                                </ul>
+                            </details>
+
+                            <!-- MỤC MỚI ĐƯỢC THÊM VÀO -->
+                            <details class="details-level-3 group">
+                                <summary class="flex justify-between items-center w-full"><span>Trung Quốc</span><span class="icon-rotate text-blue-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></span></summary>
+                                <ul class="content-list list-disc">
+                                    <li>Tham gia trải nghiệm văn hóa - ngoại ngữ 15 ngày tại Trung Quốc miễn phí, sau đó thực tập có hưởng lương 3 tháng tại Trung Quốc hoặc các Đơn vị Trung Quốc đặt tại Việt Nam.</li>
+                                </ul>
+                            </details>
+                            <!-- KẾT THÚC MỤC MỚI -->
+                            
+                        </div>
+                    </details>
+                    
+                    <!-- LINK WEBSITE ĐÃ THÊM -->
+                     <div class="p-5 text-center">
+                        <a href="https://student.vietmycollege.com/" target="_blank" rel="noopener noreferrer" 
+                           class="inline-block px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200">
+                            Truy cập Hệ thống Hỗ trợ Sinh viên (Thực tập - Việc làm)
+                        </a>
+                    </div>
+                </div>
+            </details>
+
+        </div>
+    </div>
+
+</body>
+</html>
